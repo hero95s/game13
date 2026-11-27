@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تحدّي الحروف</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap');
+:root{--blue:#1458c8;--deep:#09265c;--red:#e62745;--cyan:#36d9ff;--ink:#10244c;--muted:#61749a;--line:#d8e5fb;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:'Cairo',Tahoma,Arial,sans-serif;color:var(--ink);background:radial-gradient(ellipse at 50% 35%,#fff 0,#eaf3ff 48%,#c9dcff 100%);overflow-x:hidden}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:1100px;margin:auto;padding:20px 18px 28px}
+.topbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px}
+.player{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:18px;background:linear-gradient(115deg,#0a2862,#1766db);color:#fff;box-shadow:0 8px 20px #174c9b30;min-width:0}
+.player.p2{background:linear-gradient(115deg,#a8102c,#ef3d52);flex-direction:row-reverse;text-align:right}
+.avatar{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;background:#ffffff24;border:2px solid #ffffff80;font-size:25px;flex-shrink:0}
+.pname{font-weight:900;font-size:15px}.points{font-size:12px;opacity:.9}
+.timerbox{text-align:center;background:linear-gradient(145deg,#10244c,#1b3b79);color:#fff;border-radius:18px;padding:8px 25px;min-width:160px;box-shadow:0 8px 22px #0d286540;border:2px solid #ffffff90}
+.timer{font-size:32px;line-height:1.15;font-weight:900;letter-spacing:1px;font-variant-numeric:tabular-nums}
+.turnlabel{font-size:11px;color:#ffced6;font-weight:800;margin-top:4px}
+.brand{text-align:center;margin:22px 0 10px}.eyebrow{color:var(--blue);font-size:11px;font-weight:900;letter-spacing:2px}
+h1{font-size:clamp(25px,4vw,38px);margin:2px 0;color:var(--deep);font-weight:900}.subtitle{color:var(--muted);font-size:13px}
+.wordstage{display:grid;grid-template-columns:1fr minmax(260px,2fr) 1fr;gap:16px;align-items:center;margin:18px 0 20px}
+.goalcard{background:#fff;border:1px solid #d5e5ff;border-radius:20px;padding:14px 12px;text-align:center;box-shadow:0 10px 22px #174c9b12;position:relative}
+.goalcard small{display:block;color:var(--muted);font-weight:800;font-size:11px}
+.goalcard strong{font-size:27px;color:var(--deep);display:block;margin:4px 0}
+.goalcard.start{border-top:5px solid var(--blue)}.goalcard.end{border-top:5px solid var(--red)}
+.centerword{text-align:center}
+.centerlabel{font-size:12px;color:var(--muted);font-weight:800;margin-bottom:10px}
+.tiles{display:flex;justify-content:center;gap:clamp(5px,1.3vw,12px);direction:rtl;flex-wrap:nowrap}
+.tile{width:clamp(49px,10vw,88px);height:clamp(60px,12vw,100px);border:2px solid #d4e3fa;border-radius:17px;background:linear-gradient(145deg,#fff,#e8f1ff);box-shadow:0 7px 0 #b9cdec,0 12px 20px #12458a19;display:grid;place-items:center;font-size:clamp(27px,5vw,48px);font-weight:900;color:#102b61;transition:.16s;position:relative}
+.tile.selected{border-color:var(--cyan);background:linear-gradient(145deg,#e4fbff,#bceeff);box-shadow:0 6px 0 #1596d5,0 0 0 4px #35d9ff2b,0 0 22px #35d9ff70;transform:translateY(-3px)}
+.tile.changed{animation:pop .22s ease}
+@keyframes pop{50%{transform:scale(1.08)}}
+.hint{font-size:11px;color:var(--muted);margin-top:14px;min-height:20px}
+.card{background:#ffffffd9;border:1px solid #d8e5fb;border-radius:20px;padding:17px;box-shadow:0 10px 25px #12458a0b;margin:14px 0}
+.cardhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.cardhead h2{font-size:16px;margin:0;font-weight:900}.badge{font-size:11px;background:#e7efff;color:var(--blue);padding:5px 10px;border-radius:99px;font-weight:800}
+.inputrow{display:flex;gap:9px}
+#wordInput{min-width:0;flex:1;border:1.5px solid #cbdcf5;border-radius:13px;background:#f9fbff;padding:11px 13px;outline:none;color:var(--ink);font-weight:800}
+#wordInput:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1458c81a}
+.btn{border:0;border-radius:13px;padding:11px 17px;font-weight:900;transition:transform .15s,filter .15s}
+.btn:active{transform:scale(.98)}.blue{background:linear-gradient(110deg,#1458c8,#3986fa);color:#fff;box-shadow:0 5px 12px #1458c82a}.red{background:linear-gradient(110deg,#c91536,#f04458);color:#fff}.light{background:#edf3ff;color:var(--blue);border:1px solid #d6e3fa}
+.keyboard{display:grid;gap:8px;margin-top:14px}
+.keyrow{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.key{min-width:clamp(28px,6.2vw,48px);height:46px;padding:0 7px;border:1px solid #d2e0f7;border-radius:11px;background:linear-gradient(#fff,#eaf2ff);box-shadow:0 3px 0 #c4d5ee;color:#18366c;font-size:19px;font-weight:900}
+.key:active{transform:translateY(2px);box-shadow:0 1px 0 #c4d5ee}
+.key.action{background:#e9f1ff;color:#1458c8;font-size:13px;padding:0 13px}.key.confirm{background:linear-gradient(110deg,#d7193f,#f04458);color:#fff;border-color:#c81b3b;box-shadow:0 3px 0 #a81430}
+.feedback{min-height:24px;color:var(--muted);font-size:12px;margin-top:9px;font-weight:700}
+.pathcard{margin-top:15px}
+.path{display:flex;align-items:center;gap:8px;overflow-x:auto;padding:8px 3px 13px;scrollbar-width:thin}
+.pathnode{flex-shrink:0;display:flex;align-items:center;gap:7px}
+.pathword{padding:8px 13px;border:1px solid #d7e3f7;background:#f7faff;border-radius:12px;font-weight:900;color:#25416f;white-space:nowrap}
+.pathword.current{border-color:#24bce9;background:#e2faff;color:#075e98;box-shadow:0 0 0 2px #24bce925}
+.pathword.goal{border-color:#f04458;background:#fff0f2;color:#b31936}
+.connector{width:20px;height:3px;background:#c2d3ef;border-radius:5px;flex-shrink:0}
+.bottomrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.notice{font-size:12px;color:var(--muted);line-height:1.8}
+.hidden{display:none!important}
+.settings{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.settings label{font-size:12px;color:var(--muted);font-weight:800}
+.settings input,.settings select{border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff;color:var(--ink);max-width:150px}
+.overlay{position:fixed;inset:0;background:#06173599;display:grid;place-items:center;padding:20px;z-index:5}
+.modal{width:min(420px,100%);background:#fff;border-radius:22px;padding:24px;box-shadow:0 25px 70px #0004}
+.modal h2{margin-top:0}.modalgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:650px){.app{padding:13px 10px 24px}.topbar{grid-template-columns:1fr 1fr;gap:8px}.timerbox{grid-column:1/-1;grid-row:1;justify-self:center;min-width:145px}.player{padding:9px;gap:7px}.avatar{width:34px;height:34px;font-size:18px}.pname{font-size:12px}.points{font-size:10px}.wordstage{grid-template-columns:1fr 1fr;gap:10px}.centerword{grid-column:1/-1;grid-row:1}.goalcard{padding:9px 6px}.goalcard strong{font-size:22px}.tile{width:clamp(48px,14vw,76px);height:clamp(58px,17vw,82px);border-radius:13px}.card{padding:13px;border-radius:17px}.key{height:42px;min-width:clamp(26px,7.2vw,43px);font-size:17px}.keyrow{gap:5px}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="topbar">
+    <div class="player"><div class="avatar">🧑🏻</div><div><div class="pname" id="p1name">اللاعب الأول</div><div class="points">⭐ <span id="s1">0</span> نقطة</div></div></div>
+    <div class="timerbox"><div class="timer" id="timer">01:00</div><div class="turnlabel" id="turnlabel">دور اللاعب الأول</div></div>
+    <div class="player p2"><div class="avatar">🧑🏽</div><div><div class="pname" id="p2name">اللاعب الثاني</div><div class="points">⭐ <span id="s2">0</span> نقطة</div></div></div>
+  </header>
+
+  <section class="brand"><div class="eyebrow">ARABIC WORD DUEL</div><h1>تحدّي الحروف</h1><div class="subtitle">اختار حرفاً، بدّله، وقرّب فريقك من الهدف!</div></section>
+
+  <section class="wordstage">
+    <div class="goalcard start"><small>كلمة البداية</small><strong id="startWord">قلم</strong><small id="startCount">٣ أحرف</small></div>
+    <div class="centerword"><div class="centerlabel">اضغط على الحرف الذي تريد تغييره</div><div class="tiles" id="tiles" aria-label="حروف الكلمة الحالية"></div><div class="hint" id="tileHint">اختار مربعاً حتى تفتح لوحة الأحرف</div></div>
+    <div class="goalcard end"><small>كلمة النهاية</small><strong id="goalWord">سفر</strong><small id="goalCount">٣ أحرف</small></div>
+  </section>
+
+  <section class="card">
+    <div class="cardhead"><h2>⌨️ كوّن كلمتك</h2><span class="badge" id="selectedLabel">لم يتم اختيار حرف</span></div>
+    <div class="inputrow"><input id="wordInput" aria-label="الكلمة الجديدة" placeholder="اضغط حرفاً بالأعلى ثم اكتب..." autocomplete="off"><button class="btn blue" id="confirm">تأكيد الكلمة ✓</button></div>
+    <div class="keyboard" id="keyboard" aria-label="لوحة المفاتيح العربية"></div>
+    <div class="feedback" id="feedback" aria-live="polite">اضغط على مربع من مربعات الكلمة، ثم اختار الحرف الجديد من لوحة المفاتيح.</div>
+    <div class="bottomrow"><button class="btn light" id="pass">تجاوز الدور ↪</button><button class="btn light" id="settingsBtn">⚙ الإعدادات</button><button class="btn red" id="restart">إعادة الجولة ↻</button></div>
+  </section>
+
+  <section class="card pathcard">
+    <div class="cardhead"><h2>مسار الكلمات</h2><span class="badge" id="moveCount">٠ تغييرات</span></div>
+    <div class="path" id="path"></div>
+    <div class="notice">قاعدة اللعبة: غيّر حرفاً واحداً فقط في كل دور، ولا تكرر كلمة مستخدمة. أول لاعب يصل إلى كلمة النهاية يفوز. هذه النسخة تتحقق من طريقة التغيير، لكنها تحتاج قاموساً عربياً متصلاً للتحقق من صحة كل كلمة.</div>
+  </section>
+</main>
+
+<div class="overlay hidden" id="settingsModal">
+ <div class="modal"><h2>⚙ إعدادات الجولة</h2>
+  <div class="modalgrid">
+   <div><label>كلمة البداية</label><input id="setStart" value="قلم"></div>
+   <div><label>كلمة النهاية</label><input id="setGoal" value="سفر"></div>
+   <div><label>اسم اللاعب الأول</label><input id="setP1" value="اللاعب الأول"></div>
+   <div><label>اسم اللاعب الثاني</label><input id="setP2" value="اللاعب الثاني"></div>
+   <div><label>وقت كل دور</label><select id="setTime"><option value="15">15 ثانية</option><option value="30">30 ثانية</option><option value="45">45 ثانية</option><option value="60" selected>دقيقة واحدة</option><option value="90">دقيقة ونصف</option><option value="120">دقيقتان</option><option value="180">3 دقائق</option></select></div>
+   <div><label>انتهاء الوقت</label><select id="setTimeout"><option value="switch">ينتقل الدور</option><option value="lose">خسارة الجولة</option></select></div>
+  </div>
+  <div class="bottomrow"><button class="btn blue" id="saveSettings">حفظ وبدء جديد</button><button class="btn light" id="closeSettings">إلغاء</button></div>
+  <div class="feedback" id="settingFeedback"></div>
+ </div>
+</div>
+<div class="overlay hidden" id="resultModal"><div class="modal" style="text-align:center"><div style="font-size:44px">🏆</div><h2 id="resultTitle">انتهت الجولة</h2><p id="resultText"></p><button class="btn blue" id="resultAgain">جولة جديدة</button></div></div>
+
+<script>
+(()=> {
+const $=id=>document.getElementById(id);
+const arabicRows=['ض ص ث ق ف غ ع ه خ ح ج','ش س ي ب ل ا ت ن م ك ط','ئ ء ظ ذ د ز ر و ى ة'];
+let start='قلم',goal='سفر',players=['اللاعب الأول','اللاعب الثاني'],timeLimit=60,timeoutMode='switch';
+let history=[],turn=0,scores=[0,0],remaining=60,selected=-1,buffer='',timerId=null,playing=false;
+const clean=s=>s.trim().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي');
+const chars=s=>Array.from(clean(s));
+const fmt=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+function say(msg){$('feedback').textContent=msg}
+function stopTimer(){if(timerId){clearInterval(timerId);timerId=null}}
+function buildKeyboard(){
+ const kb=$('keyboard');kb.innerHTML='';
+ arabicRows.forEach(row=>{const line=document.createElement('div');line.className='keyrow';row.split(' ').forEach(ch=>{const b=document.createElement('button');b.className='key';b.textContent=ch;b.type='button';b.onclick=()=>typeChar(ch);line.appendChild(b)});kb.appendChild(line)});
+ const line=document.createElement('div');line.className='keyrow';
+ [['⌫ حذف','delete'],['مسح الكلمة','clear'],['تأكيد ✓','confirm']].forEach(([label,act])=>{const b=document.createElement('button');b.type='button';b.className='key action '+(act==='confirm'?'confirm':'');b.textContent=label;b.onclick=()=>act==='delete'?deleteChar():act==='clear'?clearBuffer():submitWord();line.appendChild(b)});kb.appendChild(line)
+}
+function typeChar(ch){
+ if(!playing)return;
+ if(selected<0){say('اختار مربع الحرف الذي تريد تغييره أولاً.');return}
+ const arr=chars(history.at(-1));
+ arr[selected]=ch;buffer=arr.join('');$('wordInput').value=buffer;renderTiles();$('selectedLabel').textContent='تغيير الحرف رقم '+(selected+1);say('تم تغيير الحرف. اضغط «تأكيد الكلمة» حتى تثبت اختيارك.')
+}
+function deleteChar(){if(selected<0)return;const arr=chars($('wordInput').value||history.at(-1));arr[selected]='';buffer=arr.join('');$('wordInput').value=buffer;renderTiles()}
+function clearBuffer(){if(!playing)return;buffer=history.at(-1);$('wordInput').value=buffer;renderTiles();say('رجعنا للكلمة الحالية. اختار حرفاً وبدّله.')}
+function renderTiles(){
+ const word=chars(history.at(-1)||start),entered=chars($('wordInput').value||history.at(-1)||start),box=$('tiles');box.innerHTML='';
+ word.forEach((ch,i)=>{const b=document.createElement('button');b.className='tile'+(selected===i?' selected':'');b.type='button';b.textContent=entered[i]||'·';b.setAttribute('aria-label','الحرف '+ch+'، الموضع '+(i+1));b.onclick=()=>{selected=i;const current=chars(history.at(-1));$('wordInput').value=current.join('');$('selectedLabel').textContent='الحرف رقم '+(i+1);$('tileHint').textContent='تم اختيار الحرف رقم '+(i+1)+' — اضغط حرفاً من لوحة المفاتيح';renderTiles();say('اختار الحرف البديل من لوحة المفاتيح بالأسفل.')};box.appendChild(b)});
+}
+function renderPath(){
+ const path=$('path');path.innerHTML='';
+ history.forEach((w,i)=>{if(i){const c=document.createElement('span');c.className='connector';path.appendChild(c)}
+ const n=document.createElement('span');n.className='pathword'+(i===history.length-1?' current':'')+(w===goal?' goal':'');n.textContent=w;path.appendChild(n)});
+ $('moveCount').textContent=(history.length-1)+' تغييرات';
+}
+function render(){
+ $('timer').textContent=fmt(remaining);$('turnlabel').textContent='دور '+players[turn];
+ $('p1name').textContent=players[0];$('p2name').textContent=players[1];$('s1').textContent=scores[0];$('s2').textContent=scores[1];
+ $('startWord').textContent=start;$('goalWord').textContent=goal;
+ $('startCount').textContent=chars(start).length+' أحرف';$('goalCount').textContent=chars(goal).length+' أحرف';
+ renderTiles();renderPath()
+}
+function startTimer(){stopTimer();remaining=timeLimit;render();timerId=setInterval(()=>{if(!playing)return;remaining--;render();if(remaining<=0){stopTimer();if(timeoutMode==='lose'){endRound('انتهى الوقت! خسرت الجولة '+players[turn]+'.')}else{say('انتهى الوقت! ينتقل الدور إلى '+players[1-turn]);turn=1-turn;startTimer()} }},1000)}
+function endRound(message){playing=false;stopTimer();$('resultTitle').textContent=message;$('resultText').textContent='النتيجة: '+players[0]+' '+scores[0]+' — '+scores[1]+' '+players[1];$('resultModal').classList.remove('hidden')}
+function submitWord(){
+ if(!playing)return;
+ const next=clean($('wordInput').value),prev=history.at(-1),a=chars(prev),b=chars(next);
+ if(!next||b.length!==a.length){say('الكلمة لازم تحتوي '+a.length+' أحرف.');return}
+ let diff=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i])diff++;
+ if(diff!==1){say('لازم تغيّر حرفاً واحداً فقط من الكلمة الحالية.');return}
+ if(history.includes(next)){say('هذه الكلمة موجودة سابقاً في المسار. جرّب كلمة جديدة.');return}
+ history.push(next);scores[turn]+=10;selected=-1;$('selectedLabel').textContent='لم يتم اختيار حرف';
+ if(next===goal){scores[turn]+=50;render();endRound('🎉 فاز '+players[turn]+'! وصل إلى كلمة النهاية.');return}
+ turn=1-turn;$('wordInput').value=history.at(-1);render();startTimer();say('كلمة مقبولة شكلياً! الآن دور '+players[turn]+'. اختار حرفاً من المربعات.')
+}
+function newGame(){
+ const a=clean(start),b=clean(goal);
+ if(!a||!b||chars(a).length!==chars(b).length||a===b){$('settingFeedback').textContent='تأكد أن كلمتي البداية والنهاية مختلفتان ولهما نفس عدد الأحرف.';return}
+ start=a;goal=b;history=[start];scores=[0,0];turn=0;selected=-1;buffer=start;playing=true;remaining=timeLimit;
+ $('resultModal').classList.add('hidden');$('settingsModal').classList.add('hidden');$('wordInput').value=start;$('selectedLabel').textContent='لم يتم اختيار حرف';$('tileHint').textContent='اختار مربعاً حتى تفتح لوحة الأحرف';render();startTimer();say('اللعبة بدأت! اضغط على حرف واحد من الكلمة لتغييره.')
+}
+function openSettings(){$('setStart').value=start;$('setGoal').value=goal;$('setP1').value=players[0];$('setP2').value=players[1];$('setTime').value=String(timeLimit);$('setTimeout').value=timeoutMode;$('settingFeedback').textContent='';$('settingsModal').classList.remove('hidden')}
+$('confirm').onclick=submitWord;$('pass').onclick=()=>{if(!playing)return;turn=1-turn;selected=-1;$('wordInput').value=history.at(-1);render();startTimer();say('تم تجاوز الدور. الآن دور '+players[turn])};
+$('settingsBtn').onclick=openSettings;$('restart').onclick=()=>{openSettings()};
+$('closeSettings').onclick=()=>$('settingsModal').classList.add('hidden');
+$('saveSettings').onclick=()=>{start=$('setStart').value;goal=$('setGoal').value;players=[$('setP1').value.trim()||'اللاعب الأول',$('setP2').value.trim()||'اللاعب الثاني'];timeLimit=Number($('setTime').value);timeoutMode=$('setTimeout').value;newGame()};
+$('resultAgain').onclick=()=>{$('resultModal').classList.add('hidden');openSettings()};
+$('wordInput').addEventListener('input',()=>{buffer=$('wordInput').value});
+$('wordInput').addEventListener('keydown',e=>{if(e.key==='Enter')submitWord()});
+buildKeyboard();newGame();
+})();
+</script>
+</body>
+</html>
